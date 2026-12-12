@@ -47,10 +47,10 @@ final class Client
             throw new \BadMethodCallException("CutOptim\\Engine\\Client has no operation {$name}()");
         }
         $body = $op['method'] === 'GET' ? null : ($args[0] ?? []);
-        // 2D / 1D / wood: ask for "async": "auto" (unless the request sets it) and, when the job was handed off
+        // 2D / 1D / wood / nest (nest since 2026-12-12): ask for "async": "auto" (unless the request sets it) and, when the job was handed off
         // (202, status "running"), wait for it and return its plan — the value a 200 carries. engine "max" still
         // returns its 202 job; a failed hand-off throws code "job_failed".
-        if (in_array($op['path'], ['/v1/optimize/2d', '/v1/optimize/1d', '/v1/optimize/wood'], true) && is_array($body) && !array_key_exists('async', $body)) {
+        if (in_array($op['path'], ['/v1/optimize/2d', '/v1/optimize/1d', '/v1/optimize/wood', '/v1/optimize/nest'], true) && is_array($body) && !array_key_exists('async', $body)) {
             $body['async'] = 'auto';
         }
         $r = $this->call($op['method'], $op['path'], $body, $op['idempotent'] ? ($args[1] ?? null) : null, $op['idempotent']);
