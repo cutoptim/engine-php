@@ -205,7 +205,7 @@ new Client(
 | `optimizeNest($req, $idempotencyKey = null)` | `POST /v1/optimize/nest` | 1 call |
 | `validate2D` · `validate1D` · `validateWood` · `validateNest` | `POST /v1/validate/*` | free, no key |
 | `importNest($req)` | `POST /v1/import/nest` | free (key required) |
-| `getJob($id)` · `waitForJob($id)` | `GET /v1/jobs/{id}` | free |
+| `getJob($id)` · `waitForJob($id)` — `$id` may also be the job array (the 202 answer, a job status), since 1.13.1 | `GET /v1/jobs/{id}` | free |
 | `getUsage()` | `GET /v1/usage` | free |
 | `getHealth()` | `GET /v1/health` | free, no key |
 

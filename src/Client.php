@@ -64,9 +64,21 @@ final class Client
         return $r;
     }
 
-    public function getJob(string $jobId): array
+    /** GET /v1/jobs/{id} (no quota). Takes the job id, or the array that carries it (the 202 answer, a job status). */
+    public function getJob(string|array $job): array
     {
-        return $this->call('GET', '/v1/jobs/' . rawurlencode($jobId));
+        return $this->call('GET', '/v1/jobs/' . rawurlencode(self::jobIdOf($job)));
+    }
+
+    private static function jobIdOf(string|array $job): string
+    {
+        if (is_string($job)) {
+            return $job;
+        }
+        if (isset($job['jobId']) && is_string($job['jobId'])) {
+            return $job['jobId'];
+        }
+        throw new \InvalidArgumentException('getJob: pass the jobId string, or the array that carries a string jobId');
     }
 
     /** True when an optimize answer is the async 202 of engine "max". */
@@ -76,8 +88,9 @@ final class Client
     }
 
     /** Poll GET /v1/jobs/{id} (no quota) until the job succeeded or failed. */
-    public function waitForJob(string $jobId, int $timeoutS = 300, float $intervalS = 2.0): array
+    public function waitForJob(string|array $job, int $timeoutS = 300, float $intervalS = 2.0): array
     {
+        $jobId = self::jobIdOf($job);
         $deadline = microtime(true) + $timeoutS;
         $wait = $intervalS;
         while (true) {
